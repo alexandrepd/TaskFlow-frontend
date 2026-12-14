@@ -1,6 +1,6 @@
 # TaskFlow Frontend
 
-A task management web application built with **React 19** and **Tailwind CSS**, consuming the [TaskFlow API](https://github.com/alexandreoliveira/TaskFlow).
+A task management web application built with **React 19** and **Tailwind CSS**, consuming the [TaskFlow API](https://github.com/alexandrepd/TaskFlow-backend).
 
 ---
 
@@ -12,6 +12,7 @@ A task management web application built with **React 19** and **Tailwind CSS**, 
 - [Environment Variables](#environment-variables)
 - [Running with Docker](#running-with-docker)
 - [Local Development](#local-development)
+- [Continuous Integration](#continuous-integration)
 - [Project Structure](#project-structure)
 - [Branch History](#branch-history)
 
@@ -61,7 +62,7 @@ For **local development**, create a `.env` file in the project root:
 REACT_APP_API_URL=http://localhost:5105/api
 ```
 
-For **Docker builds**, the variable is injected as a build argument (see `docker-compose.yml`).
+For **Docker builds**, the variable is injected as the `REACT_APP_API_URL` build argument.
 
 > `.env` is git-ignored. Never commit real API URLs or secrets.
 
@@ -71,17 +72,17 @@ For **Docker builds**, the variable is injected as a build argument (see `docker
 
 > Prerequisites: Docker and Docker Compose installed. The TaskFlow API must also be running.
 
-From the **root of the monorepo** (where `docker-compose.yml` lives):
+From this repository's root:
 
 ```bash
-# Set the API URL the browser will call
-export REACT_APP_API_URL=http://localhost:4000/api
-
-# Build and start frontend + backend + database
-docker compose up --build
+# Set the API URL that the browser will call and build the frontend image.
+docker build --build-arg REACT_APP_API_URL=http://localhost:5105/api -t taskflow-frontend .
+docker run --rm -p 3000:80 taskflow-frontend
 ```
 
-The app will be available at **http://localhost:3000**.
+The app will be available at **http://localhost:3000**. Start the API separately,
+following the backend repository's instructions. The API URL must be reachable
+from the browser, not just from inside the container.
 
 ---
 
@@ -91,7 +92,7 @@ The app will be available at **http://localhost:3000**.
 
 ```bash
 # Install dependencies
-npm install
+npm ci
 
 # Start the development server
 npm start
@@ -101,13 +102,19 @@ The app starts on **http://localhost:3000** and hot-reloads on file changes.
 
 ```bash
 # Run tests
-npm test
+npm test -- --watchAll=false
 
 # Build for production
 npm run build
 ```
 
 ---
+
+## Continuous Integration
+
+GitHub Actions installs the locked dependencies, runs the existing test suite
+and builds the application on pushes and pull requests. The current test suite
+only checks that the test environment is configured.
 
 ## Project Structure
 
